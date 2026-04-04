@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">显示媒体卡片</string>
+    <string name="app_description">拦截ColorOS在非锁屏页隐藏媒体卡片</string>
+</resources>
