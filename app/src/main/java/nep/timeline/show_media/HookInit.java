@@ -2,7 +2,6 @@ package nep.timeline.show_media;
 
 import android.view.View;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import de.robv.android.xposed.IXposedHookLoadPackage;
