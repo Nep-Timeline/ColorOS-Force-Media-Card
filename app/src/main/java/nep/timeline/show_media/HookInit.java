@@ -1,5 +1,10 @@
 package nep.timeline.show_media;
 
+import android.view.View;
+
+import java.util.ArrayList;
+import java.util.List;
+
 import de.robv.android.xposed.IXposedHookLoadPackage;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedHelpers;
@@ -13,11 +18,35 @@ public class HookInit implements IXposedHookLoadPackage {
             XposedHelpers.findAndHookMethod("com.oplus.systemui.statusbar.notification.customcard.OplusCustomRowControllerManager", classLoader, "setMediaControllerVisibility", boolean.class, new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) {
-                    param.args[0] = true;
+                   // param.args[0] = true;
+                }
+
+                @Override
+                protected void afterHookedMethod(MethodHookParam param) {
+                    List<Object> customList = (ArrayList<Object>) XposedHelpers.getObjectField(param.thisObject, "customList");
+
+                    Object targetController = null;
+                    for (Object controller : customList) {
+                        Object entry = XposedHelpers.callMethod(controller, "getEntry");
+                        if (entry == null)
+                            continue;
+                        String serviceId = String.valueOf(XposedHelpers.callMethod(entry, "getServiceId"));
+                        if (isOplusMediaCustomRow(serviceId)) {
+                            targetController = controller;
+                            break;
+                        }
+                    }
+
+                    if (targetController == null)
+                        return;
+
+                    Object customRow = XposedHelpers.callMethod(targetController, "getOplusCustomRow");
+                    if (customRow != null)
+                        XposedHelpers.callMethod(customRow, "setVisibility", View.VISIBLE);
                 }
             });
 
-            XposedHelpers.findAndHookMethod("com.oplus.systemui.media.seedling.OplusMediaSeedlingController$mCallback$1", classLoader, "onKeyguardShowingChanged", new XC_MethodHook() {
+            /*XposedHelpers.findAndHookMethod("com.oplus.systemui.media.seedling.OplusMediaSeedlingController$mCallback$1", classLoader, "onKeyguardShowingChanged", new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) {
                     param.setResult(null);
@@ -26,7 +55,10 @@ public class HookInit implements IXposedHookLoadPackage {
                     XposedHelpers.setBooleanField(seedling, "isOccluded", true);
                     XposedHelpers.callStaticMethod(seedling.getClass(), "postSeedlingsUpdate$default", seedling, "setKeyguardShowingChanged isShowKeyguard", 7);
                 }
-            });
+            });*/
         }
+    }
+    public boolean isOplusMediaCustomRow(String str) {
+        return "268452006".equals(str) || "default_com.android.systemui_268452006".equals(str);
     }
 }
