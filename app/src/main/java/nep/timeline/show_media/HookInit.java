@@ -23,7 +23,7 @@ public class HookInit implements IXposedHookLoadPackage {
 
                 @Override
                 protected void afterHookedMethod(MethodHookParam param) {
-                    List<Object> customList = (ArrayList<Object>) XposedHelpers.getObjectField(param.thisObject, "customList");
+                    List<?> customList = (List<?>) XposedHelpers.getObjectField(param.thisObject, "customList");
 
                     Object targetController = null;
                     for (Object controller : customList) {
