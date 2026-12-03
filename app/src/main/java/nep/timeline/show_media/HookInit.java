@@ -40,8 +40,21 @@ public class HookInit implements IXposedHookLoadPackage {
                         return;
 
                     Object customRow = XposedHelpers.callMethod(targetController, "getOplusCustomRow");
-                    if (customRow != null)
+                    if (customRow != null) {
+                        if (!(boolean) param.args[0]) {
+                            try {
+                                Object stateController = XposedHelpers.getObjectField(param.thisObject, "statusBarStateController");
+                                if (stateController != null && (int) XposedHelpers.callMethod(stateController, "getState") == 0) { // SHADE
+                                    Object viewState = XposedHelpers.callMethod(customRow, "getViewState");
+                                    if (viewState != null)
+                                        XposedHelpers.setBooleanField(viewState, "gone", false);
+                                }
+                            } catch (NoSuchFieldError | NoSuchMethodError ignored) {
+                                // Keep the visibility-only hook on older versions.
+                            }
+                        }
                         XposedHelpers.callMethod(customRow, "setVisibility", View.VISIBLE);
+                    }
                 }
             });
 
